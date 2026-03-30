@@ -28,19 +28,18 @@ Tienes **4 opciones**:
 
 #### 💬 **Chat** (Lo más rápido)
 1. Escribe texto
-2. Presiona: 📝 Resumir / 🌐 Traducir ES / 🌐 Traducir EN
+2. Presiona: 🔊 Escuchar / 🌐 Traducir ES / 🌐 Traducir EN
 3. Listo ✅
 
 #### 🖼️ **Imagen**
 1. Sube JPG/PNG
 2. Automáticamente extrae texto (OCR)
-3. Resume o traduce el texto
+3. Escucha o traduce el texto
 
-#### 📊 **Resumen Detallado**
-1. Pega texto largo
-2. Ajusta parámetros (max length, etc.)
-3. Elige simple o jerárquico
-4. Ve métricas de compresión
+#### 🔊 **Texto a Audio**
+1. Elige idioma (inglés o español)
+2. Escribe o pega texto
+3. Genera audio y escucha en el navegador
 
 #### 🌐 **Traductor**
 1. Elige idiomas (EN ↔ ES)
@@ -72,10 +71,13 @@ Sin GPU: ~300-500ms por operación
 DEVICE = "cpu"  # Fuerza CPU
 ```
 
-### Max Length (para resumen)
+### Texto a Audio
 ```python
-# En app.py, línea ~220
-max_length = st.slider("...", 30, 300, 150)  # Cambia 150
+# Los modelos por idioma están en utils/text_to_speech.py
+TTS_MODELS = {
+    "en": "facebook/mms-tts-eng",
+    "es": "facebook/mms-tts-spa",
+}
 ```
 
 ---
@@ -93,12 +95,12 @@ max_length = st.slider("...", 30, 300, 150)  # Cambia 150
 
 ## 📊 Ejemplos Rápidos
 
-### Resumir Noticias
+### Escuchar Texto
 ```
-Input: Artículo de BBC (500 palabras)
-Click: 📝 Resumir
-Output: Resumen de 150 palabras
-Time: ~200ms
+Input: "Hello, welcome to the app"
+Click: 🔊 Generar Audio
+Output: Audio WAV reproducible
+Time: ~2s
 ```
 
 ### Traducir Tweet
@@ -122,7 +124,7 @@ Time: ~1000ms
 
 ## 🎯 Casos de Uso
 
-✅ **Investigación**: Resumir papers rápidamente
+✅ **Accesibilidad**: Texto a voz para contenido
 ✅ **Traducción**: Documentos al español
 ✅ **OCR**: Extraer texto de imágenes
 ✅ **Educación**: Entender cómo funcionan Transformers
@@ -143,9 +145,9 @@ Time: ~1000ms
 
 Esta web app usa **exactamente lo que aprendiste**:
 
-- **Atención**: Visualizada en traducción/resumen
+- **Atención**: Visualizada en traducción
 - **Traducción**: MarianMT (Módulo 2)
-- **Resumen**: T5-Base (Módulo 3)
+- **Texto a Audio**: MMS-TTS (Facebook)
 - **BERT/GPT**: Mencionados en análisis
 
 ---

@@ -1,13 +1,13 @@
 # 🤖 Transformer Web App
 
-**Una aplicación web moderna para Traducción, Resumen e Imagen usando Transformers.**
+**Una aplicación web moderna para Traducción, Texto a Audio e Imagen usando Transformers.**
 
 ## 🎯 Características
 
 ### 1. **💬 Chat Interface**
 - Chat en tiempo real con IA
 - Tres acciones directas:
-  - 📝 **Resumir** — Resumen automático con T5
+  - 🔊 **Escuchar** — Texto a audio con MMS-TTS
   - 🌐 **Traducir a ES** — Inglés → Español
   - 🌐 **Traducir a EN** — Español → Inglés
 - Historial de conversación
@@ -15,13 +15,13 @@
 ### 2. **🖼️ Procesamiento de Imágenes**
 - Sube imágenes (JPG, PNG)
 - OCR automático (Tesseract) — Extrae texto
-- Luego resume o traduce el texto extraído
+- Luego escucha o traduce el texto extraído
 - Indicador de confianza OCR
 
-### 3. **📊 Resumen Automático**
-- Resumen simple (rápido)
-- Resumen jerárquico (para textos largos)
-- Métricas: compresión, tiempo, caracteres
+### 3. **🔊 Texto a Audio**
+- Convierte texto a voz (inglés y español)
+- Modelos: MMS-TTS (Facebook)
+- Reproductor de audio integrado
 
 ### 4. **🌐 Traductor**
 - English ↔ Spanish
@@ -85,7 +85,7 @@ La aplicación se abrirá en `http://localhost:8501`
 
 1. **💬 Chat** — Interfaz conversacional rápida
 2. **🖼️ Imagen** — Sube imágenes, extrae texto con OCR
-3. **📊 Resumen** — Resumen detallado con opciones
+3. **🔊 Texto a Audio** — Convierte texto a voz
 4. **🌐 Traducción** — Traductor dedicado
 
 ---
@@ -97,12 +97,10 @@ La aplicación se abrirá en `http://localhost:8501`
 Parámetros ajustables:
 
 ```yaml
-# Resumen
-summarization:
-  model: "google-t5/t5-base"
-  max_length: 150
-  min_length: 50
-  num_beams: 4
+# Texto a Audio
+text_to_speech:
+  model_en: "facebook/mms-tts-eng"
+  model_es: "facebook/mms-tts-spa"
 
 # Traducción
 translation:
@@ -126,7 +124,7 @@ web_app/
 │   ├── __init__.py
 │   ├── models.py            [Model loading + caching]
 │   ├── translation.py       [MarianMT wrapper]
-│   ├── summarization.py     [T5 wrapper]
+│   ├── text_to_speech.py    [MMS-TTS wrapper]
 │   └── image_processor.py   [OCR + image handling]
 ├── requirements_web.txt
 └── README.md
@@ -136,7 +134,8 @@ web_app/
 
 | Tarea | Modelo | Tamaño | Velocidad |
 |-------|--------|--------|-----------|
-| **Resumen** | google-t5/t5-base | 220M | ⚡ Rápido |
+| **Texto a Audio (EN)** | facebook/mms-tts-eng | ~250M | ⚡ Rápido |
+| **Texto a Audio (ES)** | facebook/mms-tts-spa | ~250M | ⚡ Rápido |
 | **Traducción EN→ES** | Helsinki-NLP/opus-mt-en-es | 298M | ⚡ Rápido |
 | **Traducción ES→EN** | Helsinki-NLP/opus-mt-es-en | 298M | ⚡ Rápido |
 | **OCR** | Tesseract | Local | ⚡ Muy rápido |
@@ -145,12 +144,12 @@ web_app/
 
 ## 🎓 Cómo Funciona
 
-### Resumen (T5-Base)
+### Texto a Audio (MMS-TTS)
 
-1. Tokeniza texto con tokenizador T5
-2. Codifica con encoder T5
-3. Genera resumen con decoder (beam search)
-4. Muestra compresión y tiempo
+1. Recibe texto en inglés o español
+2. Procesa con modelo MMS-TTS de Facebook
+3. Genera audio WAV a 16kHz
+4. Reproduce en el navegador con st.audio()
 
 ### Traducción (MarianMT)
 
@@ -221,7 +220,7 @@ pip install pytesseract
 |-----------|--------|
 | Cargar modelo | ~5-10s |
 | Traducir (oración) | 50-100ms |
-| Resumir (párrafo 300 palabras) | 200-300ms |
+| Texto a Audio (oración corta) | 1-3s |
 | OCR (imagen A4) | 500-1000ms |
 
 *Sin GPU (CPU): 3-5x más lento*
@@ -253,13 +252,14 @@ Próximas features:
 
 ## 📖 Ejemplos de Uso
 
-### Ejemplo 1: Resumir Artículo
+### Ejemplo 1: Escuchar Texto
 
 ```
-Input: [Artículo de noticias en inglés, 500 palabras]
-Acción: 📝 Resumir
-Output: [Resumen de 150 caracteres]
-Tiempo: ~250ms
+Input: "Hello, welcome to the Transformer Web App"
+Idioma: Inglés
+Acción: 🔊 Generar Audio
+Output: [Audio WAV reproducible]
+Tiempo: ~2s
 ```
 
 ### Ejemplo 2: Traducir con Imagen
@@ -275,12 +275,12 @@ Tiempo: ~1500ms (OCR) + 100ms (Traducción)
 ### Ejemplo 3: Chat Rápido
 
 ```
-Usuario: "Write a summary of AI trends"
-Acción: 📝 Resumir
-Output: [Resumen instantáneo]
+Usuario: "The weather is beautiful today"
+Acción: 🔊 Escuchar
+Output: [Audio generado]
 Usuario: "Translate to Spanish"
 Acción: 🌐 Traducir a ES
-Output: [Traducción en español]
+Output: [El clima está hermoso hoy]
 ```
 
 ---
