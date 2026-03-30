@@ -1,17 +1,11 @@
-"""
-Common UI components: CSS, session state, and message display helpers.
-"""
+"""Componentes compartidos: estilos CSS, estado de sesion y mensajes del chat."""
 
 import streamlit as st
 from utils.models import get_device_info
 
 
-# ──────────────────────────────────────────────
-# Custom CSS
-# ──────────────────────────────────────────────
-
 def inject_custom_css():
-    """Inject custom CSS styles into the Streamlit app."""
+    """Inyecta los estilos personalizados de la app."""
     st.markdown("""
         <style>
         .main-header {
@@ -52,24 +46,16 @@ def inject_custom_css():
     """, unsafe_allow_html=True)
 
 
-# ──────────────────────────────────────────────
-# Session State
-# ──────────────────────────────────────────────
-
 def initialize_session_state():
-    """Initialize Streamlit session state."""
+    """Inicializa el estado de sesion de Streamlit (mensajes + info del dispositivo)."""
     if "messages" not in st.session_state:
         st.session_state.messages = []
     if "device_info" not in st.session_state:
         st.session_state.device_info = get_device_info()
 
 
-# ──────────────────────────────────────────────
-# Message Helpers
-# ──────────────────────────────────────────────
-
 def add_message(role: str, content: str, metadata: dict = None):
-    """Add message to chat history."""
+    """Agrega un mensaje al historial del chat."""
     st.session_state.messages.append({
         "role": role,
         "content": content,
@@ -78,7 +64,7 @@ def add_message(role: str, content: str, metadata: dict = None):
 
 
 def display_message(role: str, content: str, metadata: dict = None):
-    """Display message in chat."""
+    """Muestra un mensaje en la interfaz del chat."""
     if role == "user":
         with st.chat_message("user"):
             st.markdown(content)
@@ -88,5 +74,3 @@ def display_message(role: str, content: str, metadata: dict = None):
             if metadata:
                 if "time_seconds" in metadata:
                     st.caption(f"⏱️ Tiempo: {metadata['time_seconds']}s")
-                if "compression_ratio" in metadata:
-                    st.caption(f"📊 Compresión: {metadata['compression_ratio']:.2%}")

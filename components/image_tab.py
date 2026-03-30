@@ -1,6 +1,4 @@
-"""
-Image Tab: upload images, extract text via OCR, then summarize or translate.
-"""
+"""Pestana Imagen: subir imagen, extraer texto con OCR, luego escuchar o traducir."""
 
 import streamlit as st
 from PIL import Image
@@ -11,9 +9,9 @@ from utils.translation import translate
 
 
 def render_image_tab():
-    """Render the Image processing tab."""
+    """Permite subir una imagen y procesarla con OCR."""
     st.markdown("### 🖼️ Procesar Imágenes")
-    st.markdown("Sube una imagen en inglés. Extraeremos el texto y podrás resumir/traducir.")
+    st.markdown("Sube una imagen en inglés. Extraeremos el texto y podrás escucharlo o traducirlo.")
 
     uploaded_image = st.file_uploader(
         "Sube una imagen (JPG, PNG)",
@@ -35,7 +33,7 @@ def render_image_tab():
 
 
 def _process_image(image: Image.Image):
-    """Validate image, extract text, and offer actions."""
+    """Valida la imagen y extrae texto con OCR."""
     validation = validate_image(image)
 
     if validation["status"] != "valid":
@@ -48,7 +46,7 @@ def _process_image(image: Image.Image):
     - Tamaño: {validation['size']}
     """)
 
-    # Extract text via OCR
+    # Extraer texto con Tesseract
     with st.spinner("Extrayendo texto (OCR)..."):
         ocr_result = extract_text_from_image(image)
 
@@ -60,17 +58,11 @@ def _process_image(image: Image.Image):
 
 
 def _display_extracted_text(ocr_result: dict):
-    """Display extracted text and action buttons."""
+    """Muestra el texto extraido y los botones para escuchar o traducir."""
     st.markdown("#### Texto extraído:")
     extracted_text = ocr_result["text"]
 
-    st.text_area(
-        "Texto:",
-        value=extracted_text,
-        height=150,
-        disabled=True,
-        key="ocr_text"
-    )
+    st.text_area("Texto:", value=extracted_text, height=150, disabled=True, key="ocr_text")
 
     if ocr_result["confidence"] > 0:
         st.caption(f"📊 Confianza OCR: {ocr_result['confidence']:.1f}%")

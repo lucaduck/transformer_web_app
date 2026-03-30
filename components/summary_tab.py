@@ -1,17 +1,15 @@
-"""
-Text-to-Speech Tab: convert text to audio using Facebook MMS-TTS.
-"""
+"""Pestana Texto a Audio: convierte texto a voz con MMS-TTS."""
 
 import streamlit as st
 from utils.text_to_speech import text_to_speech
 
 
 def render_tts_tab():
-    """Render the Text-to-Speech tab."""
+    """Interfaz para generar audio a partir de texto."""
     st.markdown("### 🔊 Texto a Audio")
     st.markdown("Convierte texto a voz usando modelos MMS-TTS (Facebook)")
 
-    # Language selector
+    # Selector de idioma
     lang_option = st.radio(
         "Idioma del texto:",
         ["Inglés (en)", "Español (es)"],
@@ -31,7 +29,6 @@ def render_tts_tab():
     if not text_input:
         return
 
-    # Character count info
     st.caption(f"📝 {len(text_input)} caracteres")
 
     if st.button("🔊 Generar Audio", use_container_width=True, key="tab_tts"):
@@ -39,8 +36,8 @@ def render_tts_tab():
 
 
 def _run_tts(text: str, lang: str):
-    """Execute TTS and display audio player."""
-    with st.spinner("Generando audio... esto puede tomar unos segundos"):
+    """Ejecuta el modelo TTS y muestra el reproductor de audio."""
+    with st.spinner("Generando audio... puede tomar unos segundos"):
         result = text_to_speech(text, lang=lang)
 
     if result["status"] != "success":
@@ -50,10 +47,10 @@ def _run_tts(text: str, lang: str):
     st.divider()
     st.markdown("#### 🎧 Resultado:")
 
-    # Audio player
+    # Reproductor de audio
     st.audio(result["audio_bytes"], format="audio/wav")
 
-    # Metrics
+    # Metricas
     st.divider()
     st.markdown("#### 📊 Métricas:")
 

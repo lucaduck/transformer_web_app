@@ -1,11 +1,9 @@
-"""
-Translation Tab: English <-> Spanish translation with MarianMT.
-"""
+"""Pestana Traduccion: ingles <-> espanol con MarianMT."""
 
 import streamlit as st
 from utils.translation import translate
 
-
+# Mapa de idiomas para el selectbox
 LANG_MAP = {
     "Inglés (en)": "en",
     "Español (es)": "es",
@@ -13,11 +11,10 @@ LANG_MAP = {
 
 
 def render_translation_tab():
-    """Render the Translation tab."""
+    """Interfaz dedicada para traduccion."""
     st.markdown("### 🌐 Traductor")
     st.markdown("Traduce entre inglés y español (MarianMT)")
 
-    # Language selector
     col_lang1, col_lang2 = st.columns(2)
     with col_lang1:
         source_lang = st.selectbox("De:", list(LANG_MAP.keys()), key="source_lang")
@@ -27,7 +24,7 @@ def render_translation_tab():
     source_code = LANG_MAP[source_lang]
     target_code = LANG_MAP[target_lang]
 
-    # Validation: same language
+    # No tiene sentido traducir al mismo idioma
     if source_code == target_code:
         st.warning("⚠️ Selecciona idiomas diferentes")
         return
@@ -46,11 +43,9 @@ def render_translation_tab():
         _run_translation(text_input, source_code, target_code, source_lang, target_lang)
 
 
-def _run_translation(
-    text: str, source_code: str, target_code: str,
-    source_label: str, target_label: str
-):
-    """Execute translation and display results."""
+def _run_translation(text: str, source_code: str, target_code: str,
+                     source_label: str, target_label: str):
+    """Ejecuta la traduccion y muestra el resultado."""
     with st.spinner("Traduciendo..."):
         result = translate(text, source_code, target_code)
 
@@ -65,18 +60,11 @@ def _run_translation(
 
     with col_orig:
         st.markdown(f"**{source_label}:**")
-        st.text_area(
-            "Original",
-            value=text,
-            height=200,
-            disabled=True,
-            label_visibility="collapsed"
-        )
+        st.text_area("Original", value=text, height=200, disabled=True, label_visibility="collapsed")
 
     with col_trans:
         st.markdown(f"**{target_label}:**")
         st.success(result["translated"])
 
     st.divider()
-    st.markdown("#### ⏱️ Métricas:")
-    st.metric("Tiempo", f"{result['time_seconds']}s")
+    st.metric("⏱️ Tiempo", f"{result['time_seconds']}s")

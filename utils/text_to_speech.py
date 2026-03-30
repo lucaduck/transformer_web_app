@@ -1,6 +1,6 @@
 """
-Text-to-Speech utilities using Facebook MMS-TTS models.
-Supports English and Spanish text-to-speech conversion.
+Texto a Audio con Facebook MMS-TTS.
+Soporta ingles y espanol. El pipeline genera audio WAV a 16kHz.
 """
 
 import torch
@@ -16,24 +16,24 @@ logger = logging.getLogger(__name__)
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-# Model mapping per language
+# Modelos por idioma
 TTS_MODELS = {
     "en": "facebook/mms-tts-eng",
     "es": "facebook/mms-tts-spa",
 }
 
-# Cache for loaded pipelines
+# Cache manual de pipelines (evita recargar el modelo cada vez)
 _tts_pipelines = {}
 
 
 def _get_tts_pipeline(lang: str):
-    """Get or create a cached TTS pipeline for the given language."""
+    """Devuelve el pipeline TTS para el idioma pedido. Lo cachea en memoria."""
     if lang not in TTS_MODELS:
-        raise ValueError(f"Language '{lang}' not supported. Available: {list(TTS_MODELS.keys())}")
+        raise ValueError(f"Idioma '{lang}' no soportado. Disponibles: {list(TTS_MODELS.keys())}")
 
     if lang not in _tts_pipelines:
         model_name = TTS_MODELS[lang]
-        logger.info(f"Loading TTS model: {model_name}")
+        logger.info(f"Cargando modelo TTS: {model_name}")
         _tts_pipelines[lang] = pipeline(
             "text-to-speech",
             model=model_name,
@@ -44,31 +44,18 @@ def _get_tts_pipeline(lang: str):
 
 
 def text_to_speech(text: str, lang: str = "en") -> Dict:
-    """
-    Convert text to speech audio.
-
-    Args:
-        text: Text to convert to speech
-        lang: Language code ('en' or 'es')
-
-    Returns:
-        Dict with audio bytes, sampling rate, and metadata
-    """
+    """Convierte texto a audio WAV. Devuelve bytes listos para st.audio()."""
     start_time = time.time()
 
     try:
         pipe = _get_tts_pipeline(lang)
-
-        # Generate audio
         result = pipe(text)
 
         audio_array = np.array(result["audio"])
         sampling_rate = result["sampling_rate"]
 
-        # Convert to WAV bytes for Streamlit playback
+        # Convertir a WAV: normalizar a int16 y escribir en buffer
         audio_buffer = io.BytesIO()
-
-        # Normalize audio to int16 range
         audio_normalized = np.int16(audio_array / np.max(np.abs(audio_array)) * 32767)
         wavfile.write(audio_buffer, sampling_rate, audio_normalized)
         audio_bytes = audio_buffer.getvalue()
@@ -87,10 +74,5 @@ def text_to_speech(text: str, lang: str = "en") -> Dict:
         }
 
     except Exception as e:
-        logger.error(f"TTS error: {str(e)}")
-        return {
-            "audio_bytes": None,
-            "text": text,
-            "error": str(e),
-            "status": "error"
-        }
+        logger.error(f"Error TTS: {str(e)}")
+        return {"audio_bytes": None, "text": text, "error": str(e), "status": "error"}

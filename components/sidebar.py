@@ -1,16 +1,14 @@
-"""
-Sidebar component: system info, model info, and controls.
-"""
+"""Sidebar: info del sistema, modelos usados y controles."""
 
 import streamlit as st
 
 
 def render_sidebar():
-    """Render the sidebar with system info and controls."""
+    """Dibuja el sidebar con info del sistema y botones."""
     with st.sidebar:
         st.markdown("## ⚙️ Configuración")
 
-        # Device info
+        # Info del dispositivo (CPU o GPU)
         st.subheader("Información del Sistema")
         device_info = st.session_state.device_info
         st.info(f"""
@@ -24,25 +22,21 @@ def render_sidebar():
 
         st.divider()
 
-        # Clear chat history
+        # Boton para limpiar el historial del chat
         if st.button("🗑️ Limpiar historial"):
             st.session_state.messages = []
             st.success("Historial limpiado")
 
         st.divider()
 
-        # Model info
         st.subheader("Modelos Utilizados")
         st.markdown("""
         - **Traducción:** MarianMT (Helsinki-NLP/opus-mt)
         - **Texto a Audio:** MMS-TTS (Facebook)
-        - **OCR:** Tesseract (Optional)
+        - **OCR:** Tesseract (opcional)
         """)
 
         st.divider()
-
         st.markdown("""
-        <small>
-        Powered by 🤗 Transformers, PyTorch, y Streamlit
-        </small>
+        <small>Powered by 🤗 Transformers, PyTorch y Streamlit</small>
         """, unsafe_allow_html=True)
